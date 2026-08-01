@@ -1,0 +1,71 @@
+{
+  "phase": 13,
+  "architecture": "WGAN-GP + XGBoost \u2192 top-K% \u2192 GraphSAGE re-rank/blend",
+  "cfg": {
+    "top_k_frac": 0.05,
+    "blend_alpha": 0.3,
+    "also_eval_k": [
+      0.02,
+      0.05,
+      0.1
+    ],
+    "wgan_epochs": 200,
+    "wgan_batch": 1024,
+    "wgan_latent": 64,
+    "wgan_n_critic": 5,
+    "wgan_lambda_gp": 10.0,
+    "n_synthetic": 40000,
+    "emb_dim": 32,
+    "hidden_dim": 64,
+    "dropout": 0.3,
+    "gs_lr": 0.001,
+    "gs_epochs": 25,
+    "gs_batches_per_epoch": 80,
+    "gs_edge_batch": 256,
+    "gs_hard_neg": 0.5,
+    "gs_pos_weight": 2.0,
+    "gs_num_neighbors": [
+      8,
+      8
+    ],
+    "gs_max_nodes": 10000,
+    "gs_grad_clip": 1.0,
+    "champion_pr_auc": 0.1791
+  },
+  "verdict": "SUCCESS: Cascade PR-AUC=0.1782 beats Stage-1 XGB=0.1616. Graph re-ranking helps on top-5% (alpha=0.3).",
+  "test_pr_auc": {
+    "xgb_wgangp": 0.16155185491186655,
+    "graphsage_alone": 0.009632605318362757,
+    "cascade_primary": 0.17817519238612306,
+    "champion_ref": 0.1791
+  },
+  "cascade_grid": [
+    {
+      "model": "Cascade_k2_a0.3",
+      "top_k_frac": 0.02,
+      "alpha": 0.3,
+      "test_pr_auc": 0.17958916972464795,
+      "test_roc_auc": 0.9707218323290214,
+      "n_candidates": 20314,
+      "illicit_recall_in_candidates": 0.6432943795214245
+    },
+    {
+      "model": "Cascade_k5_a0.3",
+      "top_k_frac": 0.05,
+      "alpha": 0.3,
+      "test_pr_auc": 0.17817519238612306,
+      "test_roc_auc": 0.970675026143075,
+      "n_candidates": 50784,
+      "illicit_recall_in_candidates": 0.80189204229271
+    },
+    {
+      "model": "Cascade_k10_a0.3",
+      "top_k_frac": 0.1,
+      "alpha": 0.3,
+      "test_pr_auc": 0.17604244263847207,
+      "test_roc_auc": 0.9705197538148138,
+      "n_candidates": 101567,
+      "illicit_recall_in_candidates": 0.9081803005008348
+    }
+  ]
+}

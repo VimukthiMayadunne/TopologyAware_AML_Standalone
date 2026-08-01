@@ -1,0 +1,1 @@
+SUCCESS: Cascade PR-AUC=0.1782 beats Stage-1 XGB=0.1616. Graph re-ranking helps on top-5% (alpha=0.3).

@@ -1,0 +1,50 @@
+# TopologyAware_AML_Standalone — Python dependencies
+# Tested with Python 3.10–3.12. Install from the package root:
+#
+#   python3 -m venv .venv
+#   source .venv/bin/activate          # Windows: .venv\Scripts\activate
+#   pip install --upgrade pip
+#   pip install -r requirements.txt
+#
+# GPU note: the pins below install the default PyPI torch (CPU or the
+# platform wheel pip chooses). For a CUDA build, follow
+# https://pytorch.org/get-started/locally/ then reinstall torch-geometric.
+
+# --- Core scientific stack ---
+numpy>=1.24.0,<3
+pandas>=2.0.0,<3.1
+scipy>=1.10.0,<2
+scikit-learn>=1.3.0,<1.9
+joblib>=1.3.0,<2
+pyarrow>=12.0.0,<25
+
+# --- Tabular models & search ---
+xgboost>=2.0.0,<3.3
+optuna>=3.0.0,<5
+
+# --- Graph / deep learning (Phase 13–18 cascade notebooks) ---
+torch>=2.0.0,<2.7
+torch-geometric>=2.3.0,<2.8
+networkx>=3.0,<4
+
+# --- Explainability ---
+shap>=0.42.0,<0.52
+
+# --- Streamlit demo (aml_demo_prototype lineage) ---
+streamlit>=1.28.0,<1.58
+plotly>=5.18.0,<7
+faker>=22.0.0,<41
+
+# --- Visualization (notebooks) ---
+matplotlib>=3.7.0,<4
+seaborn>=0.12.0,<0.14
+
+# --- Utilities ---
+tqdm>=4.65.0,<5
+kagglehub>=0.3.0                    # primary data download (scripts/download_data.py)
+huggingface_hub>=0.20.0,<1          # optional HF fallback for download_data.py
+
+# --- Notebooks ---
+ipykernel>=6.25.0,<7
+jupyter>=1.0.0,<2
+notebook>=7.0.0,<8

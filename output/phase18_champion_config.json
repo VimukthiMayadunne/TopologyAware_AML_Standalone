@@ -1,0 +1,80 @@
+{
+  "phase": 18,
+  "name": "final_champion_pipeline",
+  "stage1": {
+    "type": "WGAN-GP + XGBoost",
+    "source": "phase17_stage1_xgb_tuned.pkl",
+    "features": [
+      "Amount_log",
+      "Amount_Received_log",
+      "Hour",
+      "DayOfWeek",
+      "IsWeekend",
+      "Payment Currency",
+      "Receiving Currency",
+      "Payment Format",
+      "From_Bank_Freq",
+      "From_Entity_Type",
+      "To_Entity_Type",
+      "Currency_Mismatch",
+      "Same_Bank",
+      "High_Risk_Payment_Format",
+      "Mismatch_x_Amount",
+      "SameBank_x_Freq",
+      "Entity_Risk",
+      "Amount_Ratio",
+      "Amount_Diff"
+    ],
+    "n_features": 19,
+    "optuna_params": {
+      "max_depth": 8,
+      "learning_rate": 0.04359666365651395,
+      "min_child_weight": 1,
+      "subsample": 0.939468448256698,
+      "colsample_bytree": 0.8329770563201687,
+      "reg_alpha": 0.4246782213565523,
+      "reg_lambda": 1.318212352431953,
+      "scale_pos_weight": 2.0492680115417348
+    },
+    "test_pr_auc": 0.2106732458126162
+  },
+  "stage2": {
+    "type": "SpecializedGraphSAGE",
+    "train_pool_frac": 0.2,
+    "edge_features": [
+      "Amount_log",
+      "Currency_Mismatch",
+      "Same_Bank",
+      "Payment Format",
+      "Hour"
+    ],
+    "emb_dim": 32,
+    "hidden_dim": 96,
+    "test_fullrank_pr_auc": 0.02861802506878231
+  },
+  "fusion": {
+    "method": "original_boost",
+    "top_k_frac": 0.06,
+    "boost_beta": 0.8,
+    "selected_on": "validation_pr_auc",
+    "val_pr_auc": 0.11587089209263741
+  },
+  "final_test_pr_auc": 0.2221836376687367,
+  "final_test_roc_auc": 0.9741713855249725,
+  "references": {
+    "phase17_cascade": 0.2193,
+    "phase17_stage1": 0.2107,
+    "old_cascade": 0.1927,
+    "tabular": 0.1791
+  },
+  "verdict": "SUCCESS: Final champion Test PR-AUC=0.2222 (k=0.06, \u03b2=0.8) matches/exceeds Phase 17 target 0.2193. Stage-1=0.2107.",
+  "artifacts": {
+    "stage1_model": "models/phase18_stage1_xgb_champion.pkl",
+    "graphsage_model": "models/phase18_specialized_graphsage.pt",
+    "graph_meta": "models/phase18_graph_meta.pkl",
+    "embeddings": "output/embeddings/phase18_gs_emb.pt",
+    "scores": "output/embeddings/phase18_champion_scores.npz",
+    "results": "output/phase18_champion_results.csv",
+    "config": "output/phase18_champion_config.json"
+  }
+}

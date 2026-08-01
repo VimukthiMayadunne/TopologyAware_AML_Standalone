@@ -1,0 +1,138 @@
+# ---------------------------------------------------------------------------
+# TopologyAware_AML_Standalone — .gitignore
+# Keep the repo source + trained model artefacts; exclude envs, data, caches.
+# ---------------------------------------------------------------------------
+
+# ---- Virtual environments & local installs ----
+.venv/
+venv/
+env/
+ENV/
+.env/
+.python-version
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+pip-log.txt
+pip-delete-this-directory.txt
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+*.cover
+.cache/
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+*.ipynb_checkpoints
+.jupyter/
+
+# ---- Dataset (not shipped — obtain via scripts/download_data.py) ----
+# Keep directory markers and docs; ignore large CSVs and download cache.
+data/raw/*
+!data/raw/.gitkeep
+data/raw/.download_cache/
+data/sample/*
+!data/sample/.gitkeep
+# Common alt locations / extracted archives
+*.csv.gz
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+
+# ---- Large generated outputs / evaluation caches ----
+# Keep small metrics, reports, figures; drop heavy embeddings/scores.
+output/embeddings/*
+!output/embeddings/.gitkeep
+output/graph/*
+!output/graph/.gitkeep
+# Occasional large dumps
+output/**/*.pt
+output/**/*.pth
+output/**/*.npz
+output/**/*.pkl
+output/**/*.joblib
+output/**/*.h5
+output/**/*.parquet
+
+# ---- Local model training checkpoints (keep shipped models/ by default) ----
+# Uncomment next lines if you retrain and do not want new weights committed:
+# models/*.pt
+# models/*.pth
+# models/*.pkl
+# models/*.joblib
+# !models/README_models.md
+# !models/*.json
+
+# ---- IDE / editor / OS ----
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Secrets & local env ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+kaggle.json
+.kaggle/
+
+# ---- Logs & temp ----
+*.log
+logs/
+tmp/
+temp/
+.tmp/
+
+# ---- Torch / ML caches ----
+.torch/
+.cache/torch/
+wandb/
+mlruns/
+lightning_logs/
+runs/
+checkpoints/
+*.ckpt
+
+# ---- Streamlit (local secrets only; keep .streamlit/config.toml) ----
+.streamlit/secrets.toml
+
+# ---- OS package noise ----
+*.orig
+*.bak

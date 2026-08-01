@@ -1,0 +1,3 @@
+SUCCESS: Final champion Test PR-AUC=0.2222 (k=0.06, β=0.8) matches/exceeds Phase 17 target 0.2193. Stage-1=0.2107.
+config: k=0.06 beta=0.8
+test_pr_auc=0.222184  stage1=0.210673
