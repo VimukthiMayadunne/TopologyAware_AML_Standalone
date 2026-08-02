@@ -90,11 +90,22 @@ def predict_and_explain(
     cut = DEFAULT_THRESHOLD if threshold is None else threshold
 
     details: Dict[str, Any] = {"model_key": key, "kind": kind}
+    gs_edge_table = None
     if kind == "cascade":
         out = model.predict(X, tx=tx)
         proba = float(out["final_proba"])
         details.update(out)
         shap_values = explainer(X)
+        if out.get("edge_attr") is not None and out.get("edge_raw") is not None:
+            from src.explain import graphsage_edge_table
+
+            gs_edge_table = graphsage_edge_table(
+                list(out["edge_raw"].keys()),
+                out["edge_raw"],
+                out["edge_attr"],
+                raw_tx=tx,
+                graphsage_proba=out.get("graphsage_proba"),
+            )
     else:
         proba = float(model.predict_proba(X)[0][1])
         details["stage1_proba"] = proba
@@ -102,12 +113,24 @@ def predict_and_explain(
         details["graphsage_proba"] = None
         details["is_candidate"] = None
         details["fusion"] = "tabular"
+        details["fusion_lift"] = 0.0
         shap_values = explainer(X)
+
+    from src.explain import build_explanation
+
+    explanation = build_explanation(
+        shap_values, X, details, gs_edge_table=gs_edge_table, raw_tx=tx
+    )
 
     is_flagged = proba > cut
     X.attrs["predict_details"] = details
+    X.attrs["explanation"] = explanation
     return is_flagged, proba, shap_values, X
 
 
 def get_predict_details(feature_df: pd.DataFrame) -> Dict[str, Any]:
     return dict(getattr(feature_df, "attrs", {}).get("predict_details") or {})
+
+
+def get_explanation(feature_df: pd.DataFrame) -> Dict[str, Any]:
+    return dict(getattr(feature_df, "attrs", {}).get("explanation") or {})
