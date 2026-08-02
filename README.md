@@ -151,15 +151,16 @@ Central config: `config/settings.py`. Paths are relative to the package root (no
 | `FEATURE_COLS` | 19 v3 tabular features used by Stage-1 and the demo |
 | `DEFAULT_THRESHOLD` | 0.02 (demo alert threshold) |
 | `MODEL_REGISTRY` | Named models under `models/` |
-| `ACTIVE_MODEL` | Env var selecting the active model (default: `wgangp_xgb`) |
+| `ACTIVE_MODEL` | Env var selecting the active model (default: `final_ensemble`) |
 
 Examples:
 
 ```bash
-export ACTIVE_MODEL=wgangp_xgb              # default Streamlit model
+export ACTIVE_MODEL=final_ensemble          # default: Phase-18 cascade
+export ACTIVE_MODEL=topology_aware_cascade  # alias of final_ensemble
+export ACTIVE_MODEL=stage1_champion         # Phase-18 Stage-1 only
 export ACTIVE_MODEL=stage1_optuna_wgangp    # Optuna Stage-1
-export ACTIVE_MODEL=stage1_champion         # Phase-18 Stage-1
-export ACTIVE_MODEL=final_ensemble          # cascade artefacts (notebooks)
+export ACTIVE_MODEL=wgangp_xgb              # plain WGAN-GP XGBoost
 ```
 
 ```bash
@@ -187,14 +188,16 @@ streamlit run app/main.py
 
 Open the URL printed in the terminal (usually `http://localhost:8501`).
 
-The demo:
+The demo (default model `final_ensemble`):
 
 - Generates synthetic transaction batches
 - Builds the 19 v3 features
-- Scores with the active tabular XGBoost model (default: `models/xgb_v3_wgangp_augmented.pkl`)
-- Explains flags with SHAP
+- **Stage-1:** Optuna WGAN-GP + XGBoost (`phase18_stage1_xgb_champion.pkl`)
+- **Stage-2:** specialised GraphSAGE (`phase18_specialized_graphsage.pt` + graph meta / embeddings)
+- **Fusion:** original_boost (`k=0.06`, `β=0.8`) → final risk score
+- Explains flags with **SHAP on Stage-1** (tree model)
 
-The full GraphSAGE cascade is available as trained files and notebooks; it is not the default interactive scorer in the UI.
+Optional node embeddings: `models/phase18_gs_emb.pt` or `output/embeddings/phase18_gs_emb.pt`. If missing, Stage-2 uses a mean embedding fallback (edge features still apply).
 
 **Unit tests**
 
@@ -231,12 +234,13 @@ Main artefacts:
 
 | File | Role |
 |------|------|
-| `xgb_v3_wgangp_augmented.pkl` | Streamlit default tabular model |
-| `phase17_stage1_xgb_tuned.pkl` | Optuna Stage-1 |
-| `phase18_stage1_xgb_champion.pkl` | Final Stage-1 |
-| `phase18_specialized_graphsage.pt` | Final Stage-2 GraphSAGE |
-| `phase18_graph_meta.pkl` | Graph metadata for Stage-2 |
-| `phase18_champion_config.json` | Fusion config |
+| `phase18_stage1_xgb_champion.pkl` | Cascade Stage-1 (default demo) |
+| `phase18_specialized_graphsage.pt` | Cascade Stage-2 GraphSAGE |
+| `phase18_graph_meta.pkl` | Graph metadata / edge scaler for Stage-2 |
+| `phase18_champion_config.json` | Fusion config (`k`, `β`) |
+| `phase18_gs_emb.pt` (optional) | Precomputed node embeddings for Stage-2 |
+| `xgb_v3_wgangp_augmented.pkl` | Alternate tabular model (`ACTIVE_MODEL=wgangp_xgb`) |
+| `phase17_stage1_xgb_tuned.pkl` | Optuna Stage-1 weights |
 
 Not every intermediate weight or score dump is shipped. Re-running early cascade notebooks may regenerate files under `output/`. See `notebooks/README.md`.
 
@@ -264,9 +268,11 @@ Do not commit `kaggle.json` or other secrets into the repository.
 ## Known limitations
 
 1. Raw HI-Small CSVs must be obtained separately (size / licensing).
-2. Streamlit scores with tabular XGBoost + SHAP by default; full cascade inference is notebook/artefact-based, not fully wired into the UI.
-3. Demo threshold is 0.02 (alert-friendly). Phase-18 F1-optimal threshold from Phase 20 is about 0.069.
-4. Not all intermediate Phase 13–15 weights are included; end-to-end re-runs may need re-training.
-5. Live preprocessor fits some categorical encoders per transaction (prototype simplification vs offline training).
-6. Bank frequency features load from the full transactions CSV (memory/IO cost).
-7. Default `pip` torch wheel may be CPU-only; CUDA is optional and platform-specific.
+2. Demo threshold is 0.02 (alert-friendly). Phase-18 F1-optimal threshold from Phase 20 is about 0.069.
+3. Cascade fusion uses an offline-calibrated Stage-1 candidate threshold (val top-6%); online single-tx boost approximates batch minmax with GraphSAGE sigmoid scores.
+4. Synthetic demo accounts are usually outside the training node map → GraphSAGE uses mean (or loaded) embeddings; topology helps most on known HI-Small entities.
+5. SHAP explains Stage-1 only (GraphSAGE + fusion are not tree models).
+6. Not all intermediate Phase 13–15 weights are included; end-to-end notebook re-runs may need re-training.
+7. Live preprocessor fits some categorical encoders per transaction (prototype simplification vs offline training).
+8. Bank frequency features load from the full transactions CSV (memory/IO cost).
+9. Default `pip` torch wheel may be CPU-only; CUDA is optional and platform-specific.

@@ -47,4 +47,12 @@ Reported **final ensemble Test PR-AUC ≈ 0.2221** (ROC-AUC ≈ 0.9742).
 
 ## Demo note
 
-The Streamlit prototype currently loads **`xgb_v3_wgangp_augmented.pkl`** (tabular WGAN-GP XGB). Pointing the app at the Phase-18 Stage-1 or full cascade requires config and inference-code changes (not done in this copy step).
+The Streamlit app defaults to **`final_ensemble`** (Phase-18 cascade):
+
+1. Stage-1: `phase18_stage1_xgb_champion.pkl`
+2. Stage-2: `phase18_specialized_graphsage.pt` + `phase18_graph_meta.pkl`
+3. Fusion: original_boost from `phase18_champion_config.json` (`k=0.06`, `β=0.8`)
+
+Optional: place node embeddings at `models/phase18_gs_emb.pt` or `output/embeddings/phase18_gs_emb.pt` for full topology scoring. Without them, Stage-2 uses a mean-embedding fallback.
+
+Override with `export ACTIVE_MODEL=wgangp_xgb` for the plain tabular model (`xgb_v3_wgangp_augmented.pkl`).

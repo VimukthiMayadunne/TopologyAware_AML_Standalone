@@ -85,9 +85,28 @@ if [[ ! -f "data/raw/HI-Small_Trans.csv" ]] || [[ ! -f "data/raw/HI-Small_accoun
   echo ""
 fi
 
-if [[ ! -f "models/xgb_v3_wgangp_augmented.pkl" ]]; then
-  echo "WARNING: default demo model models/xgb_v3_wgangp_augmented.pkl is missing."
+# Default model is the Phase-18 cascade (override with ACTIVE_MODEL=...)
+CASCADE_OK=1
+for f in \
+  models/phase18_stage1_xgb_champion.pkl \
+  models/phase18_specialized_graphsage.pt \
+  models/phase18_graph_meta.pkl \
+  models/phase18_champion_config.json
+do
+  if [[ ! -f "${f}" ]]; then
+    echo "WARNING: cascade artefact missing: ${f}"
+    CASCADE_OK=0
+  fi
+done
+if [[ "${CASCADE_OK}" -eq 0 ]]; then
   echo "  See: models/README_models.md"
+  echo "  Fallback tabular model: export ACTIVE_MODEL=wgangp_xgb"
+  echo ""
+fi
+if [[ ! -f "models/phase18_gs_emb.pt" ]] && [[ ! -f "output/embeddings/phase18_gs_emb.pt" ]]; then
+  echo "NOTE: GraphSAGE node embeddings not found (models/phase18_gs_emb.pt or"
+  echo "      output/embeddings/phase18_gs_emb.pt). Cascade still runs with a"
+  echo "      mean-embedding fallback (edge features only for Stage-2)."
   echo ""
 fi
 

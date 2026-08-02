@@ -93,9 +93,13 @@ def preprocess_transaction(tx: dict) -> pd.DataFrame:
     df = merge_entity_types(df)
     df = add_v3_features(df)
 
-    # Safe categorical encoding (Payment Currency, Receiving Currency, Payment Format)
-    cat_cols = ['Payment Currency', 'Receiving Currency', 'Payment Format']
-    for col in cat_cols:
+    # Payment Format is a numeric code in HI-Small (0–10); keep as float.
+    # Only string currency fields need encoding. Per-row LabelEncoder is a
+    # prototype stand-in (no training encoder artefact is shipped).
+    if "Payment Format" in df.columns:
+        df["Payment Format"] = pd.to_numeric(df["Payment Format"], errors="coerce").fillna(0)
+
+    for col in ("Payment Currency", "Receiving Currency"):
         if col in df.columns:
             le = LabelEncoder()
             df[col] = le.fit_transform(df[col].astype(str))

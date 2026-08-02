@@ -91,7 +91,7 @@ THRESHOLD_HIGH_PRECISION = 0.5
 #   cascade      — Stage-1 XGB + specialised GraphSAGE + fusion (full pipeline)
 # ---------------------------------------------------------------------------
 MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
-    # Current Streamlit default — plain WGAN-GP augmented XGBoost (~0.1788 PR-AUC)
+    # Plain WGAN-GP augmented XGBoost (~0.1788 PR-AUC); set ACTIVE_MODEL=wgangp_xgb
     "wgangp_xgb": {
         "label": "WGAN-GP + XGBoost (tabular champion)",
         "kind": "tabular_xgb",
@@ -162,8 +162,9 @@ MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
     },
 }
 
-# Which model the demo / scripts use by default (override via env ACTIVE_MODEL)
-ACTIVE_MODEL_KEY = os.environ.get("ACTIVE_MODEL", "wgangp_xgb")
+# Which model the demo / scripts use by default (override via env ACTIVE_MODEL).
+# Default: Phase-18 topology-aware cascade (Stage-1 + GraphSAGE + original_boost).
+ACTIVE_MODEL_KEY = os.environ.get("ACTIVE_MODEL", "final_ensemble")
 
 
 def get_model_entry(key: Optional[str] = None) -> Dict[str, Any]:
