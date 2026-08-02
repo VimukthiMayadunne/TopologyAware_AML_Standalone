@@ -1,4 +1,3 @@
-# app/main.py
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -30,7 +29,6 @@ st.caption(
     f"kind={_kind} • threshold={DEFAULT_THRESHOLD} • SHAP on Stage-1"
 )
 
-# Warm-load model once (shows progress in terminal / first request)
 @st.cache_resource
 def _warm_model():
     return load_model(ACTIVE_MODEL_KEY)
@@ -42,7 +40,7 @@ except Exception as e:
     st.error(f"Failed to load model `{ACTIVE_MODEL_KEY}`: {e}")
     st.stop()
 
-# ====================== SIDEBAR ======================
+# sidebar
 st.sidebar.header("Simulation Settings")
 st.sidebar.markdown(f"**Active model:** `{ACTIVE_MODEL_KEY}`")
 if _kind == "cascade":
@@ -66,7 +64,7 @@ if col_start.button("Start Simulation", type="primary", use_container_width=True
 if col_stop.button("Stop Simulation", type="secondary", use_container_width=True):
     st.session_state.running = False
 
-# ====================== SESSION STATE ======================
+# session state
 if "transactions" not in st.session_state:
     st.session_state.transactions = []
 if "flagged" not in st.session_state:
@@ -113,7 +111,7 @@ def generate_transaction(is_aml: bool = False):
     return tx
 
 
-# ====================== LIVE SIMULATION ======================
+# live sim
 if st.session_state.running:
     placeholder = st.empty()
     aml_rate = 0.35 if demo_mode else 0.18
@@ -164,7 +162,7 @@ if st.session_state.running:
         time.sleep(interval_seconds)
         st.rerun()
 
-# ====================== METRICS & FEED ======================
+# metrics
 col1, col2, col3 = st.columns(3)
 with col1:
     st.metric("Total Transactions", len(st.session_state.transactions))
@@ -205,7 +203,7 @@ if st.session_state.transactions:
         rows.append(row)
     st.dataframe(pd.DataFrame(rows), use_container_width=True)
 
-# ====================== AML COMPLIANCE VIEW ======================
+# flagged view
 st.subheader("Flagged Transactions — AML Officer View")
 if st.session_state.flagged:
     for tx in st.session_state.flagged[-10:]:

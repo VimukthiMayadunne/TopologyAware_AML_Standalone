@@ -1,35 +1,5 @@
 #!/usr/bin/env python3
-"""
-Download IBM HI-Small AML CSVs into data/raw/.
-
-Primary method (recommended):
-  kagglehub.dataset_download("ealtman2019/ibm-transactions-for-anti-money-laundering-aml")
-
-Optional fallback:
-  Hugging Face mirror (transactions only; often incomplete)
-
-Examples
---------
-  pip install kagglehub
-  python scripts/download_data.py --help
-  python scripts/download_data.py
-  python scripts/download_data.py --force
-  python scripts/download_data.py --source kaggle
-  python scripts/download_data.py --source hf
-
-Kaggle authentication
----------------------
-kagglehub uses the same credentials as the Kaggle API when required:
-  1. Create an API token at https://www.kaggle.com/settings (API section)
-  2. Place kaggle.json at ~/.kaggle/kaggle.json  (chmod 600)
-  Or set KAGGLE_USERNAME / KAGGLE_KEY environment variables.
-
-Exit codes
-----------
-  0  success
-  1  missing dependency, auth/network error, or required files not obtained
-  2  invalid arguments
-"""
+"""Download IBM HI-Small CSVs into data/raw/ (kagglehub, optional HF)."""
 
 from __future__ import annotations
 
@@ -39,9 +9,6 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
-# ---------------------------------------------------------------------------
-# Package paths (script lives in scripts/ → package root is parent)
-# ---------------------------------------------------------------------------
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
 DATA_RAW = PROJECT_ROOT / "data" / "raw"
@@ -52,7 +19,6 @@ TRANS_NAME = "HI-Small_Trans.csv"
 ACCOUNTS_NAME = "HI-Small_accounts.csv"
 PATTERNS_NAME = "HI-Small_Patterns.txt"
 
-# Optional HF fallback (repo_id, repo_type, candidate filenames)
 HF_TRANS_CANDIDATES: Sequence[Tuple[str, str, Sequence[str]]] = (
     (
         "eexzzm/IBM-Transactions-for-Anti-Money-Laundering-HI-Small-Trans",
@@ -91,25 +57,9 @@ def _err(msg: str) -> None:
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
         prog="download_data.py",
-        description=(
-            "Download IBM HI-Small transaction + accounts CSVs into data/raw/. "
-            "Primary: Kaggle via kagglehub. Optional fallback: Hugging Face mirror."
-        ),
+        description="Download HI-Small CSVs into data/raw/.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=f"""
-Dataset:
-  https://www.kaggle.com/datasets/{KAGGLE_DATASET}
-
-Place files at:
-  data/raw/{TRANS_NAME}
-  data/raw/{ACCOUNTS_NAME}
-  data/raw/{PATTERNS_NAME}   (optional)
-
-Quick start:
-  pip install kagglehub
-  # ensure ~/.kaggle/kaggle.json exists if Kaggle requires auth
-  python scripts/download_data.py
-""",
+        epilog="See data/instructions.md for manual steps.",
     )
     p.add_argument(
         "--output-dir",
@@ -156,7 +106,7 @@ def place_file(src: Path, dest: Path, force: bool) -> bool:
 
 
 def find_named(root: Path, name: str) -> Optional[Path]:
-    """Find file by exact name under root (any depth). Prefer shallower paths."""
+    """Find named file under root."""
     if not root.exists():
         return None
     direct = root / name
@@ -166,7 +116,7 @@ def find_named(root: Path, name: str) -> Optional[Path]:
     for h in hits:
         if h.is_file():
             return h
-    # case-insensitive fallback
+# case-insensitive
     lower = name.lower()
     for h in sorted(root.rglob("*"), key=lambda p: len(p.parts)):
         if h.is_file() and h.name.lower() == lower:
@@ -174,9 +124,6 @@ def find_named(root: Path, name: str) -> Optional[Path]:
     return None
 
 
-# ---------------------------------------------------------------------------
-# Kaggle via kagglehub
-# ---------------------------------------------------------------------------
 def download_via_kagglehub(out_dir: Path, force: bool, want_trans: bool, want_accounts: bool) -> bool:
     try:
         import kagglehub
@@ -206,7 +153,6 @@ def download_via_kagglehub(out_dir: Path, force: bool, want_trans: bool, want_ac
     src_root = Path(cache_path)
     _print(f"[Kaggle] Cache / extract path: {src_root}")
 
-    # Show top-level contents for transparency
     try:
         top = sorted(src_root.iterdir())[:30]
         _print("[Kaggle] Top-level entries:")
@@ -226,7 +172,6 @@ def download_via_kagglehub(out_dir: Path, force: bool, want_trans: bool, want_ac
     for name, required in mapping.items():
         hit = find_named(src_root, name)
         if hit is None and required and name != PATTERNS_NAME:
-            # try common nested layouts
             for alt in (
                 src_root / "HI-Small" / name,
                 src_root / "hi-small" / name,
@@ -259,9 +204,6 @@ def download_via_kagglehub(out_dir: Path, force: bool, want_trans: bool, want_ac
     return ok
 
 
-# ---------------------------------------------------------------------------
-# Hugging Face fallback
-# ---------------------------------------------------------------------------
 def try_hf_download(
     repo_id: str,
     repo_type: str,
@@ -382,7 +324,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Already complete?
     if not args.force:
         have_t = (out_dir / TRANS_NAME).exists()
         have_a = (out_dir / ACCOUNTS_NAME).exists()

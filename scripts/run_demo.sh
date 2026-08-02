@@ -1,16 +1,5 @@
 #!/usr/bin/env bash
-# Launch the Streamlit AML demo from the package root.
-# Examiner-friendly: no hardcoded machine paths.
-#
-# Usage (from anywhere):
-#   ./scripts/run_demo.sh
-#   bash scripts/run_demo.sh
-#
-# Prerequisites:
-#   1. Python 3.10+ and dependencies:  pip install -r requirements.txt
-#   2. HI-Small CSVs in data/raw/     (see data/instructions.md)
-#   3. Model artefacts in models/     (shipped with this package)
-
+# Launch Streamlit demo from package root.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,7 +11,6 @@ echo " TopologyAware AML — Streamlit demo"
 echo " Package root: ${PACKAGE_ROOT}"
 echo "============================================================"
 
-# --- Virtual environment (optional but recommended) ---
 activate_venv() {
   local candidate="$1"
   if [[ -f "${candidate}/bin/activate" ]]; then
@@ -32,7 +20,6 @@ activate_venv() {
     return 0
   fi
   if [[ -f "${candidate}/Scripts/activate" ]]; then
-    # Windows-style venv (Git Bash / similar)
     # shellcheck disable=SC1090,SC1091
     source "${candidate}/Scripts/activate"
     echo "Activated venv: ${candidate}"
@@ -67,7 +54,6 @@ if [[ "${VENV_ACTIVATED}" -eq 0 ]]; then
   fi
 fi
 
-# --- Light preflight checks (warn only) ---
 if [[ ! -f "app/main.py" ]]; then
   echo "ERROR: app/main.py not found. Run this script from the package (or via scripts/run_demo.sh)."
   exit 1
@@ -85,7 +71,7 @@ if [[ ! -f "data/raw/HI-Small_Trans.csv" ]] || [[ ! -f "data/raw/HI-Small_accoun
   echo ""
 fi
 
-# Default model is the Phase-18 cascade (override with ACTIVE_MODEL=...)
+# cascade artefacts (default model)
 CASCADE_OK=1
 for f in \
   models/phase18_stage1_xgb_champion.pkl \

@@ -1,11 +1,4 @@
-"""
-Package-level config API for TopologyAware_AML_Standalone.
-
-Re-exports settings so application code can use either::
-
-    from config import MODEL_PATH, FEATURE_COLS, DEFAULT_THRESHOLD
-    from config.settings import MODEL_REGISTRY, get_model_entry
-"""
+"""Re-export settings for `from config import ...`."""
 
 from config.settings import (  # noqa: F401
     PROJECT_ROOT,
